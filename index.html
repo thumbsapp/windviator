@@ -1,0 +1,193 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>WINDVIATOR · DIFFICULT · GUST PREDICTION</title>
+  <style>
+    * { margin:0; padding:0; box-sizing:border-box; }
+    body { background:radial-gradient(circle at 30% 20%, #0b0d1e, #020514); min-height:100vh; display:flex; align-items:center; justify-content:center; font-family:'Segoe UI','Orbitron',sans-serif; padding:20px; }
+    .game-area { max-width:1200px; width:100%; background:rgba(8,15,26,0.8); backdrop-filter:blur(10px); border:3px solid #0ff; border-radius:70px; padding:30px 25px; box-shadow:0 0 40px #0ff, inset 0 0 20px #00b8b8; }
+    h1 { text-align:center; font-size:3.5rem; font-weight:800; letter-spacing:6px; color:white; text-shadow:0 0 10px cyan,0 0 30px blue,0 0 60px darkblue; margin-bottom:5px; }
+    .badge { text-align:center; font-size:1.5rem; color:#ffdb9d; text-shadow:0 0 8px orange; margin-bottom:15px; display:flex; justify-content:center; gap:30px; flex-wrap:wrap; }
+    .unpredictable-tag { background:linear-gradient(45deg,#ff00aa,#ffaa00); -webkit-background-clip:text; -webkit-text-fill-color:transparent; font-weight:bold; font-size:1.8rem; text-shadow:0 0 15px magenta; margin-bottom:10px; }
+    .escrow { background:#0a1424; border-radius:50px; padding:12px 30px; display:inline-block; margin:0 auto 25px; border:2px solid gold; box-shadow:0 0 25px gold; font-weight:bold; color:#ffd966; font-size:1.4rem; }
+    .pool-info { background:#1e2a3a; border-radius:40px; padding:12px 30px; margin:10px auto 25px; border:2px solid cyan; box-shadow:0 0 15px cyan; font-size:1.6rem; color:#aaffee; display:flex; justify-content:center; gap:40px; flex-wrap:wrap; }
+    .players-container { display:flex; flex-wrap:wrap; justify-content:center; gap:30px; margin:30px 0; }
+    .player { flex:1 1 350px; background:#0e1a2b; border-radius:60px; padding:30px 20px; border:3px solid; text-align:center; }
+    .player.blue { border-color:#00a6ff; box-shadow:0 0 40px #00a6ff, inset 0 0 15px #0044ff; }
+    .player.red { border-color:#ff5f5f; box-shadow:0 0 40px #ff5f5f, inset 0 0 15px #b30000; }
+    .player-name { font-size:2.8rem; font-weight:700; margin-bottom:20px; }
+    .wind-meter { width:100%; height:30px; background:#2a3a4a; border-radius:30px; margin:20px 0; overflow:hidden; border:2px solid #88aaff; }
+    .wind-fill { height:100%; width:0%; background:linear-gradient(90deg, #88aaff, #2244aa); transition:width 0.1s; }
+    .gust-btn { background:transparent; border:3px solid; border-radius:60px; padding:16px 40px; font-size:2rem; font-weight:bold; color:white; cursor:pointer; margin:10px 0; }
+    .gust-btn.blue { border-color:cyan; }
+    .gust-btn.red { border-color:#f66; }
+    .gust-btn:disabled { opacity:0.3; }
+    .status-row { display:flex; justify-content:center; gap:40px; margin:30px 0 20px; flex-wrap:wrap; }
+    .timer-box { background:#0f1a24; border-radius:40px; padding:15px 35px; border:2px solid #ffbb33; }
+    .timer { font-size:4rem; color:#ffd966; }
+    .seed { font-size:1.5rem; background:#1c2a3c; padding:10px 25px; border-radius:40px; }
+    .gust-peak { font-size:2.2rem; background:#2a1e2e; padding:10px 30px; border-radius:60px; border:2px solid #ff9900; color:#ffc107; }
+    .result { background:#051520; border-radius:70px; padding:25px; margin:30px 0 20px; border:3px solid #fff700; font-size:2.5rem; color:white; }
+    .public-verdict { background:#0c1a2a; border-radius:40px; padding:15px; margin:15px auto 20px; border:2px solid #ff66aa; font-size:1.8rem; color:#ffb3ff; }
+    .new-round-btn { background:#22ff88; border:none; color:black; font-size:2.5rem; padding:20px 50px; border-radius:70px; cursor:pointer; box-shadow:0 0 40px #22ff88; margin-top:10px; }
+    .footer { display:flex; justify-content:center; }
+  </style>
+</head>
+<body>
+<div class="game-area">
+  <h1>🌪️ WINDVIATOR</h1>
+  <div class="badge"><span>🔴 DIFFICULT · ELITE ARENA</span><span>1000 vs 1000</span><span>⏱️ 15 SEC</span></div>
+  <div class="unpredictable-tag">⚡ GUST PREDICTION · HIDDEN PEAK ⚡</div>
+  <div style="text-align:center;"><span class="escrow">🔒 ESCROW LOCKED · SECRET GUST MODEL</span></div>
+  <div class="pool-info"><span>💰 TOTAL POOL: 2000</span><span>⚖️ COMMISSION: 10%</span><span>🏆 WINNER TAKES: 1800</span></div>
+
+  <div class="players-container">
+    <div class="player blue">
+      <div class="player-name">🔵 BLUE</div>
+      <div class="wind-meter"><div class="wind-fill" id="blueWind"></div></div>
+      <button class="gust-btn blue" id="blueGust">💨 PREDICT GUST</button>
+      <div id="blueStatus" style="font-size:1.5rem;">⏳ waiting</div>
+    </div>
+    <div class="player red">
+      <div class="player-name">🔴 RED</div>
+      <div class="wind-meter"><div class="wind-fill" id="redWind"></div></div>
+      <button class="gust-btn red" id="redGust">💨 PREDICT GUST</button>
+      <div id="redStatus" style="font-size:1.5rem;">⏳ waiting</div>
+    </div>
+  </div>
+
+  <div class="status-row">
+    <div class="timer-box"><span class="timer" id="timerLabel">15.0s</span></div>
+    <div class="seed" id="seedDisplay">🌱 SEED: ???</div>
+    <div class="gust-peak" id="peakDisplay">🌪️ GUST PEAK: ???</div>
+  </div>
+
+  <div class="result" id="resultDisplay">⚔️ BATTLE IN PROGRESS</div>
+  <div class="public-verdict" id="publicVerdict">👁️ PUBLIC VERDICT: awaiting outcome</div>
+  <div class="footer"><button class="new-round-btn" id="newRoundBtn">🔄 NEW ROUND</button></div>
+</div>
+
+<script>
+(function() {
+  const blueWind = document.getElementById('blueWind');
+  const redWind = document.getElementById('redWind');
+  const blueGust = document.getElementById('blueGust');
+  const redGust = document.getElementById('redGust');
+  const blueStatus = document.getElementById('blueStatus');
+  const redStatus = document.getElementById('redStatus');
+  const timerLabel = document.getElementById('timerLabel');
+  const seedDisplay = document.getElementById('seedDisplay');
+  const peakDisplay = document.getElementById('peakDisplay');
+  const resultDisplay = document.getElementById('resultDisplay');
+  const publicVerdict = document.getElementById('publicVerdict');
+  const newRoundBtn = document.getElementById('newRoundBtn');
+
+  let gameActive = false;
+  let timeLeft = 15.0;
+  let timerInterval = null;
+  let windInterval = null;
+
+  let bluePredicted = false, redPredicted = false;
+  let bluePrediction = 0, redPrediction = 0;
+  let gustPeak = 0; // hidden peak wind strength (0-100)
+  let seed = 0;
+
+  const TOTAL_POOL = 2000;
+  const WINNER_PRIZE = 1800;
+
+  function generateHidden() {
+    seed = Math.floor(Math.random() * 1000000);
+    gustPeak = 30 + Math.random() * 50; // between 30 and 80
+  }
+
+  function updateWind() {
+    if (!gameActive) return;
+    // simulate fluctuating wind
+    let blueVal = 20 + 50 * Math.sin(Date.now() / 300) + 10 * Math.sin(Date.now() / 100);
+    let redVal = 20 + 50 * Math.cos(Date.now() / 250) + 10 * Math.sin(Date.now() / 120);
+    blueVal = Math.max(0, Math.min(100, blueVal));
+    redVal = Math.max(0, Math.min(100, redVal));
+    blueWind.style.width = blueVal + '%';
+    redWind.style.width = redVal + '%';
+  }
+
+  function endGame() {
+    if (!gameActive) return;
+    gameActive = false;
+    clearInterval(timerInterval);
+    clearInterval(windInterval);
+    blueGust.disabled = true;
+    redGust.disabled = true;
+
+    let blueDiff = bluePredicted ? Math.abs(bluePrediction - gustPeak) : 999;
+    let redDiff = redPredicted ? Math.abs(redPrediction - gustPeak) : 999;
+    let winner = (blueDiff < redDiff) ? '🔵 BLUE' : (redDiff < blueDiff) ? '🔴 RED' : (seed % 2 === 0) ? '🔵 BLUE' : '🔴 RED';
+
+    resultDisplay.innerHTML = `🏆 ${winner} WINS · +${WINNER_PRIZE}💰`;
+    peakDisplay.innerHTML = `🌪️ GUST PEAK: ${gustPeak.toFixed(1)}%`;
+    publicVerdict.innerHTML = `👁️ VERDICT: ${winner} · Blue diff:${blueDiff.toFixed(1)} Red diff:${redDiff.toFixed(1)}`;
+  }
+
+  function tickTimer() {
+    if (!gameActive) return;
+    timeLeft -= 0.1;
+    if (timeLeft <= 0.0) {
+      timeLeft = 0.0;
+      timerLabel.textContent = '0.0s';
+      endGame();
+    } else {
+      timerLabel.textContent = timeLeft.toFixed(1) + 's';
+    }
+  }
+
+  function newRound() {
+    clearInterval(timerInterval);
+    clearInterval(windInterval);
+    gameActive = true;
+    timeLeft = 15.0;
+    bluePredicted = false;
+    redPredicted = false;
+
+    generateHidden();
+
+    seedDisplay.textContent = `🌱 SEED: ${seed}`;
+    peakDisplay.innerHTML = '🌪️ GUST PEAK: ???';
+    resultDisplay.innerHTML = '⚔️ BATTLE IN PROGRESS';
+    publicVerdict.innerHTML = '👁️ PUBLIC VERDICT: awaiting outcome';
+    timerLabel.textContent = '15.0s';
+    blueStatus.textContent = '⏳ waiting';
+    redStatus.textContent = '⏳ waiting';
+    blueGust.disabled = false;
+    redGust.disabled = false;
+
+    timerInterval = setInterval(tickTimer, 100);
+    windInterval = setInterval(updateWind, 50);
+  }
+
+  blueGust.addEventListener('click', () => {
+    if (!gameActive || bluePredicted) return;
+    bluePredicted = true;
+    // capture current wind value
+    let currentWidth = parseFloat(blueWind.style.width) || 0;
+    bluePrediction = currentWidth;
+    blueStatus.textContent = `✅ predicted ${bluePrediction.toFixed(1)}%`;
+    blueGust.disabled = true;
+  });
+
+  redGust.addEventListener('click', () => {
+    if (!gameActive || redPredicted) return;
+    redPredicted = true;
+    let currentWidth = parseFloat(redWind.style.width) || 0;
+    redPrediction = currentWidth;
+    redStatus.textContent = `✅ predicted ${redPrediction.toFixed(1)}%`;
+    redGust.disabled = true;
+  });
+
+  newRoundBtn.addEventListener('click', newRound);
+  newRound();
+})();
+</script>
+</body>
+</html>
